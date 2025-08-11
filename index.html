@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>UTS Scroller</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#06b6d4;
+      --text:#e6eef6;
+      --speed: 20s; /* default scroll duration (lower = faster) */
+    }
+
+    /* Basic page layout */
+    html,body{
+      height:100%;
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, var(--bg), #071022 80%);
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      box-sizing:border-box;
+    }
+
+    .scroller-wrap{
+      width:100%;
+      max-width:1100px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.08));
+      border-radius:14px;
+      padding:18px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    /* The visible viewport for the ticker */
+    .scroller{
+      position:relative;
+      height:86px;
+      display:flex;
+      align-items:center;
+      overflow:hidden;
+      --gap:28px;
+    }
+
+    /* The moving track; we duplicate content for seamless loop */
+    .track{
+      display:flex;
+      gap:var(--gap);
+      align-items:center;
+      /* animate the whole track from 0 to -50% */
+      animation: scroll var(--speed) linear infinite;
+      will-change: transform;
+    }
+
+    /* Each item "chip" */
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:12px;
+      min-width:220px;
+      padding:12px 18px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:10px;
+      border: 1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 6px 18px rgba(2,6,23,0.5);
+      transform: translateZ(0);
+    }
+
+    .logo{
+      width:56px;
+      height:56px;
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:800;
+      font-size:20px;
+      color:var(--bg);
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      box-shadow:0 6px 14px rgba(3,10,27,0.6);
+    }
+
+    .chip .text{
+      display:flex;
+      flex-direction:column;
+      line-height:1;
+    }
+    .chip .text .title{
+      font-size:18px;
+      font-weight:700;
+      letter-spacing:0.6px;
+      color:var(--text);
+    }
+    .chip .text .subtitle{
+      font-size:13px;
+      color:rgba(230,238,246,0.7);
+      margin-top:4px;
+    }
+
+    /* duplicate track is collapsed visually but part of loop */
+    .track > .track-copy { margin-left: 40px; }
+
+    /* The animation: move left by half the track width (we duplicate content so -50% loops) */
+    @keyframes scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Controls row */
+    .controls{
+      margin-top:12px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      justify-content:space-between;
+    }
+
+    .controls-left{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .btn{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.06);
+      color:var(--text);
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:14px;
+      transition:transform .12s ease, background .12s;
+    }
+    .btn:hover{ transform:translateY(-2px); }
+
+    .speed-range{
+      width:220px;
+    }
+
+    /* Pause animation when container has .paused */
+    .scroller.paused .track{
+      animation-play-state: paused;
+    }
+
+    /* prefers-reduced-motion respects user preference */
+    @media (prefers-reduced-motion: reduce) {
+      .track { animation: none !important; transform:none !important; }
+    }
+
+    /* Responsive tweaks */
+    @media (max-width:640px){
+      .chip{ min-width:160px; padding:10px 12px; }
+      .logo{ width:48px; height:48px; font-size:18px; }
+      .scroller{ height:74px; }
+      .speed-range{ width:140px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="scroller-wrap" role="region" aria-label="UTS Scroller">
+    <div class="scroller" id="scroller" aria-live="off">
+      <!-- Track: we will duplicate its inner HTML in JS so the animation loops seamlessly -->
+      <div class="track" id="track">
+        <div class="chip" tabindex="0">
+          <div class="logo">UTS</div>
+          <div class="text">
+            <div class="title">UTS — Upskill</div>
+            <div class="subtitle">Practical IT & Cloud training</div>
+          </div>
+        </div>
+
+        <div class="chip" tabindex="0">
+          <div class="logo">UTS</div>
+          <div class="text">
+            <div class="title">UTS — Workshops</div>
+            <div class="subtitle">Hands-on labs & projects</div>
+          </div>
+        </div>
+
+        <div class="chip" tabindex="0">
+          <div class="logo">UTS</div>
+          <div class="text">
+            <div class="title">UTS — Internships</div>
+            <div class="subtitle">Industry-ready placement path</div>
+          </div>
+        </div>
+
+        <div class="chip" tabindex="0">
+          <div class="logo">UTS</div>
+          <div class="text">
+            <div class="title">UTS — DevOps</div>
+            <div class="subtitle">Cloud CI/CD & automation</div>
+          </div>
+        </div>
+
+        <div class="chip" tabindex="0">
+          <div class="logo">UTS</div>
+          <div class="text">
+            <div class="title">UTS — Networking</div>
+            <div class="subtitle">Cisco, Fortinet & enterprise labs</div>
+          </div>
+        </div>
+        <!-- more chips can be added here -->
+      </div>
+    </div>
+
+    <div class="controls" aria-hidden="false">
+      <div class="controls-left">
+        <button id="pauseBtn" class="btn" title="Pause / Resume (hover also pauses)">Pause</button>
+        <label style="font-size:13px;color:rgba(230,238,246,0.8);">Speed</label>
+        <input id="speed" class="speed-range" type="range" min="6" max="40" value="20" />
+      </div>
+      <div style="font-size:13px;color:rgba(230,238,246,0.8);">
+        Hover the scroller to pause · Use the slider to change speed
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function(){
+      const track = document.getElementById('track');
+      const scroller = document.getElementById('scroller');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const speedInput = document.getElementById('speed');
+
+      // Duplicate track contents to allow seamless -50% translation loop.
+      // The animation keyframes translateX(-50%), so duplicating makes the second half match first.
+      track.insertAdjacentHTML('beforeend', track.innerHTML);
+      // ensure track width is large enough in case small screens
+      // set CSS variable for animation duration from input
+      function setSpeed(seconds){
+        document.documentElement.style.setProperty('--speed', seconds + 's');
+      }
+      setSpeed(speedInput.value);
+
+      // Pause/resume toggle
+      let paused = false;
+      pauseBtn.addEventListener('click', () => {
+        paused = !paused;
+        scroller.classList.toggle('paused', paused);
+        pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+      });
+
+      // Pause on hover (and resume on leave)
+      scroller.addEventListener('mouseenter', () => {
+        scroller.classList.add('paused');
+      });
+      scroller.addEventListener('mouseleave', () => {
+        if (!paused) scroller.classList.remove('paused');
+      });
+
+      // Speed slider: smaller value = faster (we invert so slider feels natural)
+      speedInput.addEventListener('input', (e) => {
+        // slider gives number; use directly as seconds where lower = faster (e.g., 6s fast, 40s slow)
+        setSpeed(e.target.value);
+      });
+
+      // Accessibility: allow keyboard focusing on chips and pausing when focused
+      const chips = track.querySelectorAll('.chip');
+      chips.forEach(ch => {
+        ch.addEventListener('focus', () => scroller.classList.add('paused'));
+        ch.addEventListener('blur', () => {
+          if (!paused) scroller.classList.remove('paused');
+        });
+      });
+
+      // If user prefers reduced motion, remove animation.
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (mq.matches) {
+        track.style.animation = 'none';
+      }
+    })();
+  </script>
+</body>
+</html>
